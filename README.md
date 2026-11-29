@@ -1,4 +1,7 @@
 # Frontend Widgets
+
+[![RSS | Subscribe](https://img.shields.io/badge/RSS%20%7C%20Subscribe-f59e0b?style=for-the-badge)](https://raw.githubusercontent.com/monapdx/Frontend-Widgets/main/feed.xml)
+
 [![Browser](https://img.shields.io/badge/%F0%9F%8C%8D%20Browser-111111?style=for-the-badge)](#browser) [![Art & Color](https://img.shields.io/badge/%F0%9F%8E%A8%20Art%20%26%20Color-111111?style=for-the-badge)](#art-color) [![Code Generators](https://img.shields.io/badge/%F0%9F%93%9D%20Code%20Generators-111111?style=for-the-badge)](#code-generators) [![Quizzes](https://img.shields.io/badge/%E2%9D%93Quizzes-111111?style=for-the-badge)](#quizzes) [![Email](https://img.shields.io/badge/%F0%9F%93%A7Email-111111?style=for-the-badge)](#email) [![Images](https://img.shields.io/badge/%E2%9C%A8Images-111111?style=for-the-badge)](#images) [![Games](https://img.shields.io/badge/%F0%9F%A7%A9Games-111111?style=for-the-badge)](#games) [![Writing](https://img.shields.io/badge/%F0%9F%91%89Writing-111111?style=for-the-badge)](#writing) 
 
 A curated collection of simple, standalone **HTML + CSS + JavaScript** projects you can **download, customize, and remix**.  
