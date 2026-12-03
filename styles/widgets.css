@@ -52,6 +52,9 @@
     gap: 1.5rem;
     align-items: start;
   }
+  .widget-grid > :only-child {
+    grid-column: 1 / -1;
+  }
   .panel,
   .panelish {
     padding: 1rem;

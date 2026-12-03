@@ -2,6 +2,9 @@
 .page-shell,
 .site-shell,
 .wrap,
+.page-shell {
+  width: min(var(--fw-workspace), 100%);
+}
 .ui-wrap {
   width: min(var(--fw-content), 100%);
   margin-inline: auto;

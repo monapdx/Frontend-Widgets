@@ -30,6 +30,7 @@
   --fw-space-6: 1.5rem;
   --fw-space-8: 2rem;
   --fw-content: 1180px;
+  --fw-workspace: 90rem;
 
   /* Existing widget scripts and component CSS use these public aliases. */
   --bg: var(--fw-page);
