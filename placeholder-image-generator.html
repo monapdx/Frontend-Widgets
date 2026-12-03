@@ -27,8 +27,6 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
       justify-content: center;
     }
     .app {
-      width: 100%;
-      max-width: 45rem;
       background: #020617;
       border-radius: 1.125rem;
       padding: 1.5rem 1.5rem 1.75rem;
@@ -46,7 +44,7 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
     }
     form {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(11.25rem, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1rem 1.25rem;
       margin-bottom: 1.25rem;
       align-items: flex-end;
@@ -171,11 +169,8 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
       font-size: 0.8rem;
       color: #fca5a5;
     }
-    .widget-grid > .panel {
-      grid-column: 1 / -1;
-      max-width: 45rem;
-      margin: 0 auto;
-      width: 100%;
+    @media (max-width: 32rem) {
+      form { grid-template-columns: minmax(0, 1fr); }
     }
 }
 </style>

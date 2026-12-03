@@ -164,6 +164,25 @@ const { chromium } = require("playwright"),
       }
       pass(`All ${files.length} migrated root pages fit at ${width}px`);
     }
+    for (const width of [1920, 390]) {
+      await p.setViewportSize({ width, height: 900 });
+      for (const file of [
+        "notes.html",
+        "pixel-art-palette-grabber.html",
+        "placeholder-image-generator.html",
+        "chat-generator.html",
+      ]) {
+        await goto(file);
+        const fillsGrid = await p.locator(".widget-grid").evaluate((grid) => {
+          const panel = grid.firstElementChild;
+          const gridWidth = grid.getBoundingClientRect().width;
+          const panelWidth = panel.getBoundingClientRect().width;
+          return Math.abs(gridWidth - panelWidth) <= 1;
+        });
+        assert(fillsGrid, `${file} leaves unused grid space at ${width}px`);
+      }
+      pass(`Single-panel widgets fill their grid at ${width}px`);
+    }
     await p.setViewportSize({ width: 390, height: 844 });
     await goto("styles/preview.html");
     pass("Mobile style preview");
