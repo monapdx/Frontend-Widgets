@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can You IFRAME it?</title>
+<style>
+:root{color-scheme:dark;--bg:#151421;--panel:#201e30;--line:#413b59;--ink:#f9f5ff;--muted:#c5b9d8;--pink:#ffa9e2;--green:#e6ff86;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 80% 0%,#302044 0%,transparent 55%),var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;min-height:100vh}
+main{width:min(960px,calc(100% - 36px));margin:auto;padding:clamp(30px,7vw,86px) 0 44px}
+h1{font-size:clamp(2.4rem,7.4vw,5.5rem);letter-spacing:-.075em;line-height:1.06;margin:0;font-weight:900}
+h1 span{color:var(--pink)}
+.intro{color:var(--muted);font-size:1.08rem;margin:14px 0 30px}
+label,h2{font:700 .83rem/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.input-row{display:flex;gap:10px;margin-top:8px}
+input,textarea,button{font:inherit}
+input,textarea{min-width:0;color:var(--ink);background:#151421;border:1px solid var(--line);border-radius:8px;padding:12px;font-family:var(--mono)}
+input{width:100%}
+input::placeholder{color:#a89bbd}
+button{cursor:pointer;font-weight:750;border:1px solid var(--line);border-radius:8px;background:#302844;color:var(--ink);padding:9px 15px}
+button[type=submit]{background:var(--green);border-color:var(--green);color:#222515;white-space:nowrap}
+button:hover{filter:brightness(1.14)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.status{color:var(--muted);margin:12px 0 20px;min-height:1.55em;font-size:.91rem}
+.status[data-error]{color:var(--pink)}
+.window{overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 14px 42px #0b09184d}
+.bar,.code-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
+.bar h2,.code-head label{margin:0}
+a{color:var(--pink);font-size:.88rem}
+.stage{position:relative;border-top:1px solid var(--line);height:clamp(310px,55vh,580px);background:#191729}
+.stage iframe{display:block;border:0;width:100%;height:100%;background:#fff}
+.empty{height:100%;display:grid;place-content:center;text-align:center;padding:20px;background-image:radial-gradient(#514663 1px,transparent 1px);background-size:18px 18px}
+.empty strong{display:block;font:700 clamp(3rem,9vw,6rem)/1 var(--mono);color:var(--pink);margin-bottom:14px}
+.empty p{margin:0 0 12px;color:var(--muted)}
+.empty button{justify-self:center}
+.code-head{padding:0 0 8px;margin-top:22px}
+textarea{display:block;width:100%;resize:vertical}
+.note{color:var(--muted);font-size:.88rem;margin:14px 0 0}
+[hidden]{display:none!important}
+@media(max-width:420px){.input-row button{padding:8px 10px}.input-row{gap:6px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Can You <span>IFRAME</span> it?</h1>
+<p class="intro">Paste a URL and see whether it displays in an iframe.</p>
+<form id="test">
+  <label for="url">Page URL</label>
+  <div class="input-row">
+    <input id="url" type="text" inputmode="url" placeholder="https://example.com" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="status" required>
+    <button type="submit">Test embed</button>
+  </div>
+</form>
+<p class="status" id="status" role="status">Ready for a URL.</p>
+<section class="window" aria-labelledby="preview-title">
+  <div class="bar"><h2 id="preview-title">Iframe preview</h2><a id="open" target="_blank" rel="noopener noreferrer" hidden>Open original ↗</a></div>
+  <div class="stage" id="stage">
+    <div class="empty" id="empty"><strong aria-hidden="true">&lt;□&gt;</strong><p>Your preview appears here.</p><button id="demo" type="button">Try a built-in demo</button></div>
+  </div>
+</section>
+<section id="embed" hidden>
+  <div class="code-head"><label for="snippet">Embed code</label><button id="copy" type="button">Copy HTML</button></div>
+  <textarea id="snippet" rows="3" readonly spellcheck="false"></textarea>
+  <div id="copy-status" role="status"></div>
+</section>
+<p class="note">If the preview is blank or shows an error, the site or browser may be blocking the embed. The result can depend on where you embed it.</p>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const input = byId('url');
+const status = byId('status');
+const original = byId('open');
+const snippet = byId('snippet');
+const copyStatus = byId('copy-status');
+let frame;
+
+function createFrame(title) {
+  byId('empty').hidden = true;
+  frame?.remove();
+  frame = document.createElement('iframe');
+  frame.title = title;
+  frame.referrerPolicy = 'no-referrer';
+  frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');
+  return frame;
+}
+
+function parseUrl(value) {
+  const text = value.trim();
+  const hasScheme = /^[a-z][a-z0-9+.-]*:/i.test(text);
+  const hostWithPort = /^(?:localhost|[^\s/:]+\.[^\s/:]+):\d+(?:[/?#]|$)/i.test(text);
+  const url = new URL(hasScheme && !hostWithPort ? text : 'https://' + text.replace(/^\/\//, ''));
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) {
+    throw new Error('Use an HTTP or HTTPS URL without a username or password.');
+  }
+  if (location.origin !== 'null' && url.origin === location.origin) {
+    throw new Error('Use a URL on a different origin from this tool.');
+  }
+  return url;
+}
+
+byId('test').addEventListener('submit', event => {
+  event.preventDefault();
+  let url;
+  try {
+    url = parseUrl(input.value);
+  } catch (error) {
+    status.dataset.error = '';
+    status.textContent = error instanceof TypeError ? 'Enter a valid web address.' : error.message;
+    input.setAttribute('aria-invalid', 'true');
+    input.focus();
+    return;
+  }
+  delete status.dataset.error;
+  input.removeAttribute('aria-invalid');
+  input.value = url.href;
+  status.textContent = 'Testing ' + url.host + '… Check the preview below.';
+  original.href = url.href;
+  original.hidden = false;
+  const preview = createFrame('Preview of ' + url.host);
+  preview.src = url.href;
+  byId('stage').append(preview);
+  const escapedUrl = url.href.replace(/[&"<>]/g, character => ({
+    '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;'
+  })[character]);
+  snippet.value = '<iframe src="' + escapedUrl + '" title="Embedded page" width="100%" height="480" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer" loading="lazy"></iframe>';
+  copyStatus.textContent = '';
+  byId('embed').hidden = false;
+});
+
+byId('demo').addEventListener('click', () => {
+  delete status.dataset.error;
+  input.removeAttribute('aria-invalid');
+  original.hidden = true;
+  byId('embed').hidden = true;
+  const preview = createFrame('Built-in iframe demo');
+  preview.setAttribute('sandbox', '');
+  preview.srcdoc = '<!doctype html><html lang="en"><meta charset="utf-8"><title>Iframe demo</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;text-align:center;background:#f9d8f1;color:#302044;font:18px system-ui}h2{font-size:clamp(28px,7vw,68px);margin:0}p{margin:8px 16px}</style><div><h2>Yep. It framed.</h2><p>This page is running inside the iframe.</p></div></html>';
+  byId('stage').append(preview);
+  status.textContent = 'Showing the built-in demo.';
+  input.focus();
+});
+
+byId('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(snippet.value);
+    copyStatus.textContent = 'HTML copied.';
+  } catch {
+    snippet.focus();
+    snippet.select();
+    copyStatus.textContent = 'HTML selected. Press Ctrl+C or Cmd+C to copy.';
+  }
+});
+</script>
+</body>
+</html>
