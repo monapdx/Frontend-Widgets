@@ -62,6 +62,15 @@ Choose a HEX color ---> get Tailwind classes.
 ## Browser
 
 <details>
+<summary>Can You IFRAME it?</summary>
+
+Test whether a URL can be embedded in an iframe and copy the HTML embed code.
+
+[Open Demo](https://monapdx.github.io/Frontend-Widgets/can-you-iframe-it.html) | [View Source](can-you-iframe-it.html)
+
+</details>
+
+<details>
 <summary>Offline ChatGPT</summary>
 
 <img src="img/offline-gpt.gif">
