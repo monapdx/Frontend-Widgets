@@ -5,5 +5,13 @@
     <link>https://monapdx.github.io/Frontend-Widgets/</link>
     <description>New demos from Frontend Tools &amp; Widgets.</description>
     <atom:link href="https://raw.githubusercontent.com/monapdx/Frontend-Widgets/main/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Can You IFRAME it?</title>
+      <link>https://monapdx.github.io/Frontend-Widgets/can-you-iframe-it.html</link>
+      <guid isPermaLink="true">https://monapdx.github.io/Frontend-Widgets/can-you-iframe-it.html</guid>
+      <description>Test whether a URL can be embedded in an iframe and copy the HTML embed code.</description>
+      <category>browser tools</category>
+      <pubDate>Sat, 05 Dec 2026 12:51:43 GMT</pubDate>
+    </item>
   </channel>
 </rss>
