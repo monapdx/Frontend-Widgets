@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html class="nb-skin" lang="en">
 <head>
+<link rel="stylesheet" href="styles/widgets.css">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dictionary Definition Generator</title>
@@ -153,10 +154,12 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
 }
     
 }
-</style>
+</style><style>.dict-page .field{margin-bottom:1rem}.dict-page .dictionary-entry,.dict-page .toggle-row,.dict-page .toggle-row label{color:#111827}</style>
   
 
-<div class="widget-grid">
+</head>
+<body class="dict-page">
+<div class="page-shell"><header class="page-header"><p class="eyebrow">Frontend Widget</p><h1>Dictionary Definition Generator</h1><p class="page-description">Create and copy a custom dictionary entry.</p></header><div class="widget-shell"><div class="widget-topbar"><a class="back-link" href="index.html">← Back to all widgets</a></div><div class="widget-grid">
         <section class="panel">
           <h2>Entry details</h2>
 
@@ -499,3 +502,5 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
 
     resetForm();
   </script>
+</body>
+</html>

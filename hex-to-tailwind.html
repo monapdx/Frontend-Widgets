@@ -14,6 +14,8 @@
 html { -webkit-text-size-adjust: 100%; }
 img, video, canvas, svg { max-width: 100%; height: auto; }
 }
+</style><style>
+.field{margin-bottom:1rem}.match-item{justify-content:flex-start;flex-wrap:nowrap}.match-swatch{width:3rem;height:3rem;flex:0 0 3rem;border:1px solid #777;border-radius:4px}.match-body{min-width:0}.output{white-space:pre-wrap;overflow-wrap:anywhere;font-family:monospace;padding:1rem;background:var(--fw-surface);border:var(--fw-stroke)}.footer-note{margin-top:1rem;color:var(--fw-muted)}
 </style>
 
 </head>
@@ -117,7 +119,7 @@ function formatDate(style = 'yyyy-mm-dd', date = new Date()) {
 }
 
 const palette = [
-  ['slate-500', '#64748b'], ['gray-500', '#6b7280'], ['zinc-500', '#71717a'], ['neutral-500', '#737373'],
+  ['black', '#000000'], ['white', '#ffffff'], ['slate-500', '#64748b'], ['gray-500', '#6b7280'], ['zinc-500', '#71717a'], ['neutral-500', '#737373'],
   ['stone-500', '#78716c'], ['red-500', '#ef4444'], ['orange-500', '#f97316'], ['amber-500', '#f59e0b'],
   ['yellow-500', '#eab308'], ['lime-500', '#84cc16'], ['green-500', '#22c55e'], ['emerald-500', '#10b981'],
   ['teal-500', '#14b8a6'], ['cyan-500', '#06b6d4'], ['sky-500', '#0ea5e9'], ['blue-500', '#3b82f6'],
@@ -155,7 +157,7 @@ function renderMatches() {
     return;
   }
 
-  $('#hexInput').value = normalized;
+  // Keep typed text intact while the user edits.
   $('#colorInput').value = normalized;
   $('#swatch').style.background = normalized;
 
@@ -188,7 +190,7 @@ function renderMatches() {
     `from-${best}`,
     `to-${matches[1].name}`,
     '',
-    `Original HEX: ${normalized}`
+    `bg-[${normalized}]`, `text-[${normalized}]`, `border-[${normalized}]`, `Original HEX: ${normalized}`
   ].join('\n');
 }
 

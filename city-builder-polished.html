@@ -31,6 +31,8 @@
         min-height: 32rem;
       }
 }
+</style><style>
+.city-panel{padding:0;overflow:visible}.city-panel #root{min-width:0;color:#334155}.city-panel #root h1,.city-panel #root h2{color:inherit;margin:0;font:inherit}.city-panel #root button:not(.genButton){color:#334155;background:#fff;box-shadow:none;border:1px solid #cbd5e1;min-height:0}.city-panel #root button:not(.genButton):hover{background:#e0f2fe;translate:none}.city-panel #root canvas{height:auto;max-width:100%}.city-panel #root .grid{min-width:0}
 </style>
 
 </head>
@@ -49,7 +51,7 @@
 
         <div class="widget-grid">
           <section class="panel city-panel">
-            <div id="root"></div>
+            <div id="root"><p style="padding:1rem">Loading city builder… If this message persists, check that React and Babel CDN scripts are not blocked.</p></div>
           </section>
         </div>
       </div>
@@ -57,9 +59,9 @@
 
     <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone@7.26.10/babel.min.js"></script>
 
-    <script type="text/babel" data-presets="react,typescript">
+    <script type="text/babel" data-presets="react">
       const { useEffect, useMemo, useRef, useState } = React;
 
       function CozyPixelCity() {
@@ -349,7 +351,7 @@
             placingRef.current = true;
             tryPlaceAt(gx, gy, right || tool === "bulldoze");
           } else if (e.type === "mousemove") {
-            if (placingRef.current) tryPlaceAt(gx, gy, false);
+            if (placingRef.current) tryPlaceAt(gx, gy, (e.buttons & 2) !== 0 || tool === "bulldoze");
           } else if (e.type === "mouseup" || e.type === "mouseleave") {
             placingRef.current = false;
           }
