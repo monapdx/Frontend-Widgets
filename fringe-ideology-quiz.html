@@ -79,10 +79,19 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
     .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace}
 }
 </style><style>
-body {--fw-ink:#e9eef5;--fw-muted:#aebaca;--fw-surface:#12151a;--fw-surface-soft:#151a22;--fw-page:#0b0d10;--fw-link:#9bb8ff;--fw-border:#344052;color:var(--fw-ink);background:#0b0d10}
-.widget-shell .card,.widget-shell,.q,details {color:#e9eef5;background:#151a22;border-color:#344052}
-.widget-shell button:not(.genButton){background:#202938;color:#e9eef5;border:1px solid #52627a;box-shadow:none}
+body {color-scheme:light;--fw-ink:#172033;--fw-muted:#475569;--fw-surface:#fff;--fw-surface-soft:#f8fafc;--fw-page:#f1f5f9;--fw-link:#2549a5;--fw-border:#cbd5e1;--ink:#172033;--muted:#475569;--accent:#087f65;--accent2:#4263c9;--bar:#e2e8f0;--good:#16866a;--mid:#b7791f;--low:#c24141;color:var(--fw-ink);background:#f1f5f9}
+.widget-shell .card,.widget-shell,.q,details,details[open],.pill {color:#172033;background:#fff;border-color:#cbd5e1}
+.q{background:#f8fafc}
+.widget-shell button:not(.genButton){background:#fff;color:#172033;border:1px solid #94a3b8;box-shadow:none}
+.widget-shell button:not(.genButton):hover{background:#e2e8f0}
+.widget-shell button.primary,.widget-shell #btnSubmit{background:#3455b5;color:#fff}
 .widget-grid{grid-template-columns:minmax(0,1fr)}
+.quiz-progress-track,.bar{background:#e2e8f0;border-color:#cbd5e1}
+.quiz-nav{border-color:#cbd5e1}
+.q-slider-row input[type=range]::-webkit-slider-runnable-track{background:#dbe4ef;border-color:#94a3b8}
+.q-slider-row input[type=range]::-moz-range-track{background:#dbe4ef;border-color:#94a3b8}
+.q-slider-row input[type=range]::-webkit-slider-thumb{background:#087f65;border-color:#fff}
+.q-slider-row input[type=range]::-moz-range-thumb{background:#087f65;border-color:#fff}
 </style>
 
 </head>
