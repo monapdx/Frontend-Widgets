@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game of Groups</title>
+<style>
+:root {
+  --lime:#39ff14;
+  --pink:#ff2bd6;
+  --aqua:#00e5ff;
+  --yellow:#fffb00;
+  --purple:#b05cff;
+  --mint:#7dffd0;
+  --ink:#0b0b12;
+  --panel:#171724;
+  --panel2:#21183a;
+  --paper:#f7f2ff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(255,43,214,.22), transparent 25%),
+    radial-gradient(circle at 85% 12%, rgba(0,229,255,.18), transparent 24%),
+    linear-gradient(180deg,#0d0d14,#171227 55%,#0e0e15);
+  color:var(--paper);
+  font-family:"Courier New",monospace;
+}
+header{
+  position:sticky;top:0;z-index:5;
+  border-bottom:4px solid var(--ink);
+  background:var(--lime);
+  color:var(--ink);
+  box-shadow:0 6px 0 var(--pink);
+}
+.topbar{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(130px,1fr));
+  gap:8px;
+  padding:10px;
+}
+.stat{
+  background:var(--paper);
+  border:3px solid var(--ink);
+  box-shadow:4px 4px 0 var(--ink);
+  padding:8px 10px;
+  font-weight:900;
+  text-transform:uppercase;
+}
+.stat b{font-size:1.25rem}
+.controls{
+  display:flex;flex-wrap:wrap;gap:8px;padding:0 10px 10px;
+}
+button{
+  border:3px solid var(--ink);
+  background:var(--yellow);
+  color:var(--ink);
+  font:900 14px "Courier New",monospace;
+  padding:8px 12px;
+  box-shadow:4px 4px 0 var(--ink);
+  cursor:pointer;
+}
+button:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--ink)}
+button.secondary{background:var(--aqua)}
+button.pink{background:var(--pink)}
+main{
+  padding:16px;
+  background:#efe8ff;
+  border-top:4px solid var(--ink);
+  min-height:calc(100vh - 250px);
+}
+#board{
+  display:flex;flex-wrap:wrap;gap:8px;
+  align-items:flex-start;
+}
+.tile{
+  background:#f2ecff;
+  color:var(--ink);
+  border:3px solid var(--ink);
+  box-shadow:3px 3px 0 rgba(0,0,0,.9);
+  padding:7px 9px;
+  font-weight:800;
+  cursor:pointer;
+  max-width:240px;
+}
+.tile:hover{background:var(--mint)}
+.tile.selected{
+  background:var(--pink);
+  color:var(--ink);
+  transform:translate(-2px,-2px);
+  box-shadow:5px 5px 0 var(--aqua);
+}
+.tile.merged{
+  background:var(--purple);
+  color:white;
+  font-style:italic;
+}
+.tile.merged::after{
+  content:" [" attr(data-count) "]";
+  color:var(--yellow);
+  font-weight:900;
+}
+#selectionBar{
+  margin:0 16px 14px;
+  padding:10px;
+  background:var(--panel2);
+  border:3px solid var(--aqua);
+  box-shadow:5px 5px 0 var(--pink);
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+}
+#selectionText{flex:1;min-width:260px}
+#solvedGroups{
+  padding:0 16px 16px;
+  display:grid;
+  gap:10px;
+}
+.groupCard{
+  border:3px solid var(--ink);
+  box-shadow:5px 5px 0 var(--ink);
+  background:var(--mint);
+  color:var(--ink);
+  padding:10px;
+}
+.groupCard h3{margin:0 0 6px;text-transform:uppercase}
+.small{font-size:.86rem;opacity:.85}
+@media(max-width:800px){
+  .topbar{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="stat">Complete<br><b id="complete">0%</b></div>
+    <div class="stat">Matches<br><b id="matches">0</b></div>
+    <div class="stat">Mistakes<br><b id="mistakes">0</b></div>
+    <div class="stat">Accuracy<br><b id="accuracy">100%</b></div>
+    <div class="stat">Groups<br><b id="groupsDone">0/15</b></div>
+  </div>
+  <div class="controls">
+    <button onclick="shuffleBoard()">Shuffle</button>
+    <button class="pink" onclick="clearSelection()">Deselect</button>
+    <button onclick="saveGame()">Export Save</button>
+    <button onclick="loadGame()">Import Save</button>
+    <button class="secondary" onclick="resetGame()">Reset</button>
+  </div>
+</header>
+
+<div id="selectionBar">
+  <strong>Selected:</strong>
+  <span id="selectionText">None</span>
+</div>
+
+<div id="solvedGroups"></div>
+<main><div id="board"></div></main>
+
+<script>
+const GROUPS = {
+  "Game Genres": [
+    "Arcade",
+    "city builder",
+    "RPG",
+    "puzzle",
+    "word",
+    "trivia",
+    "cooking",
+    "time management",
+    "interactive fiction",
+    "deck builder",
+    "card",
+    "Tetris",
+    "logic",
+    "sports",
+    "dress up",
+    "dice",
+    "dating sim",
+    "match 3",
+    "hidden object",
+    "board",
+    "sandbox",
+    "riddle",
+    "combination",
+    "dungeon crawler",
+    "roguelike",
+    "poker",
+    "anagram",
+    "shooter",
+    "casual",
+    "crafting",
+    "typing",
+    "tower defense",
+    "strategy",
+    "side scroller",
+    "mystery",
+    "narrative",
+    "physics",
+    "point and click",
+    "escape room",
+    "Scrabble",
+    "drawing",
+    "room designer",
+    "simulation"
+  ],
+  "Comedy": [
+    "Stand-up",
+    "slapstick",
+    "satire",
+    "parody",
+    "farce",
+    "joke",
+    "one-liner",
+    "punch line",
+    "setup",
+    "surreal",
+    "deadpan",
+    "impression",
+    "mockumentary",
+    "cringe",
+    "skit",
+    "sketch",
+    "dark",
+    "camp",
+    "political",
+    "mockery",
+    "prank",
+    "sarcasm",
+    "absurdist",
+    "improv",
+    "sitcom"
+  ],
+  "Nature": [
+    "Tree",
+    "plant",
+    "seed",
+    "bush",
+    "shrub",
+    "grass",
+    "nut",
+    "weed",
+    "flower",
+    "dirt",
+    "soil",
+    "meadow",
+    "valley",
+    "mountain",
+    "hill",
+    "plain",
+    "prairie",
+    "rock",
+    "river",
+    "creek",
+    "stream",
+    "springs",
+    "ocean",
+    "sea",
+    "pond",
+    "lake",
+    "forest",
+    "garden",
+    "nursery",
+    "quarry",
+    "thicket",
+    "foliage",
+    "nature",
+    "leaf",
+    "greenery",
+    "sand",
+    "volcano",
+    "shore",
+    "bay",
+    "driftwood",
+    "seashell",
+    "fish"
+  ],
+  "Fish": [
+    "swordfish",
+    "clownfish",
+    "catfish",
+    "dogfish",
+    "trout",
+    "bass",
+    "salmon",
+    "halibut",
+    "cod",
+    "koi",
+    "blowfish",
+    "pufferfish",
+    "goldfish",
+    "guppy",
+    "eel",
+    "squid",
+    "kelp",
+    "jellyfish",
+    "bonefish",
+    "angelfish",
+    "crawfish",
+    "bluefish",
+    "cuttlefish",
+    "cavefish",
+    "blackfish",
+    "sandfish",
+    "shellfish"
+  ],
+  "HTML Elements": [
+    "header",
+    "footer",
+    "nav",
+    "aside",
+    "audio",
+    "video",
+    "caption",
+    "img",
+    "figure",
+    "figcaption",
+    "article",
+    "section",
+    "table",
+    "form",
+    "fieldset",
+    "legend",
+    "label",
+    "button",
+    "select",
+    "option",
+    "textarea",
+    "input",
+    "tr",
+    "td",
+    "th",
+    "em",
+    "code",
+    "cite",
+    "pre",
+    "style",
+    "script",
+    "span",
+    "div",
+    "li",
+    "ul",
+    "ol",
+    "canvas"
+  ],
+  "Github": [
+    "repository",
+    "issue",
+    "branch",
+    "fork",
+    "commit",
+    "push",
+    "fetch",
+    "version",
+    "release",
+    "markdown",
+    "README",
+    "documentation",
+    "code",
+    "open source",
+    "labels",
+    "pull request",
+    "topic",
+    "contributor",
+    "clone"
+  ],
+  "Email Marketing": [
+    "brevo",
+    "mailerlite",
+    "mailjet",
+    "mailchimp",
+    "constant contact",
+    "active campaign",
+    "buttondown",
+    "get response",
+    "aweber",
+    "kit",
+    "sequenzy",
+    "email octopus",
+    "moosend",
+    "sender",
+    "campaign monitor",
+    "iContact",
+    "campaigner",
+    "send pulse",
+    "resend",
+    "selzy",
+    "salesforce",
+    "autoresponder",
+    "newsletter",
+    "subscription",
+    "opt-in"
+  ],
+  "Seller Platforms": [
+    "Amazon",
+    "eBay",
+    "Etsy",
+    "Gumroad",
+    "Patreon",
+    "Ko-fi",
+    "Shopify",
+    "Fiverr",
+    "Upwork",
+    "Facebook Marketplace",
+    "Flippa",
+    "Craigslist",
+    "OfferUp",
+    "NextDoor",
+    "udemy",
+    "Thinkific",
+    "Uber",
+    "Lyft",
+    "Doordash",
+    "PostMates",
+    "InstaCart",
+    "Substack"
+  ],
+  "Flash Games": [
+    "kingdom rush",
+    "gold miner",
+    "world's hardest game",
+    "sugar, sugar",
+    "flooded village",
+    "ricochet kills",
+    "the impossible quiz",
+    "doodle god",
+    "open doors",
+    "blocks with letters on",
+    "arrow tag",
+    "apple shooter",
+    "bubble shooter",
+    "fly swatter",
+    "picto",
+    "99 bricks",
+    "fat slice",
+    "3 slices",
+    "blocky",
+    "bloons",
+    "gunblood",
+    "the last door",
+    "super stacker",
+    "puzzle express",
+    "diner dash",
+    "crush the castle",
+    "z-type",
+    "qwerty warriors",
+    "lightbot",
+    "haiku hero",
+    "liquid measure",
+    "particles",
+    "trinhex",
+    "floribular",
+    "kerixep"
+  ],
+  "Button Text": [
+    "submit",
+    "send",
+    "compose",
+    "write",
+    "post",
+    "add",
+    "delete",
+    "remove",
+    "insert",
+    "format",
+    "create",
+    "new",
+    "signup",
+    "register",
+    "login",
+    "allow",
+    "accept",
+    "decline",
+    "vote",
+    "upvote",
+    "request",
+    "view",
+    "edit",
+    "publish",
+    "save",
+    "download",
+    "upload",
+    "play",
+    "buy",
+    "get",
+    "checkout",
+    "shopping cart",
+    "cancel",
+    "export",
+    "import",
+    "pin",
+    "reset",
+    "launch",
+    "next",
+    "previous",
+    "copy",
+    "install",
+    "rate",
+    "report",
+    "back",
+    "forward",
+    "search",
+    "click",
+    "subscribe",
+    "begin",
+    "load",
+    "donate",
+    "update",
+    "manage",
+    "upgrade",
+    "ask",
+    "continue",
+    "preview",
+    "show",
+    "hide",
+    "track",
+    "follow",
+    "like"
+  ],
+  "Things at the Mall": [
+    "Store",
+    "department",
+    "vendor",
+    "stall",
+    "apparel",
+    "toys",
+    "fashion",
+    "mannequin",
+    "display",
+    "directory",
+    "anchor",
+    "product",
+    "food court",
+    "arcade",
+    "movie theater",
+    "ice skating rink",
+    "parking garage",
+    "entrance",
+    "level",
+    "brand",
+    "jewelry",
+    "decor",
+    "home goods",
+    "novelty",
+    "shoes",
+    "candy",
+    "books",
+    "video games",
+    "photo booth",
+    "playground",
+    "fountain",
+    "cosmetics",
+    "beauty",
+    "sporting goods"
+  ],
+  "Widget Types": [
+    "converter",
+    "formatter",
+    "generator",
+    "importer",
+    "viewer",
+    "explorer",
+    "builder",
+    "editor",
+    "validator",
+    "cleaner",
+    "extractor",
+    "calculator",
+    "simulator",
+    "visualizer",
+    "tracker",
+    "organizer",
+    "planner",
+    "composer",
+    "mixer",
+    "randomizer",
+    "transformer",
+    "inspector",
+    "tester",
+    "previewer",
+    "playground",
+    "sandbox",
+    "dashboard",
+    "browser",
+    "parser",
+    "transcriber",
+    "exporter",
+    "timer",
+    "rater",
+    "counter",
+    "sorter",
+    "filter",
+    "scraper",
+    "optimizer",
+    "splitter",
+    "merger",
+    "mapper",
+    "picker",
+    "remover",
+    "player",
+    "saver",
+    "manager",
+    "downloader",
+    "uploader",
+    "designer",
+    "analyzer",
+    "guesser",
+    "finder",
+    "predictor",
+    "classifier",
+    "detector",
+    "reader",
+    "recorder"
+  ],
+  "Bands": [
+    "Goo Goo Dolls",
+    "Barenaked Ladies",
+    "Matchbox 20",
+    "Oasis",
+    "Rush",
+    "Red Hot Chili Peppers",
+    "Rage Against the Machine",
+    "Nine Inch Nails",
+    "Metallica",
+    "Cradle of Filth",
+    "Alien Ant Farm",
+    "Lifehouse",
+    "The Calling",
+    "Aqua",
+    "Outkast",
+    "Kings of Leon",
+    "Gorillaz",
+    "Hozier",
+    "Nirvana",
+    "Journey",
+    "Green Day",
+    "Linkin Park",
+    "Sublime",
+    "Blink 182",
+    "Aerosmith",
+    "Garbage",
+    "Sugar Ray",
+    "Ace of Base",
+    "Fleetwood Mac",
+    "The Grateful Dead",
+    "Coldplay",
+    "Tool"
+  ],
+  "Colors": [
+    "Fuchsia",
+    "magenta",
+    "periwinkle",
+    "chartreuse",
+    "lime",
+    "sienna",
+    "mint",
+    "turquoise",
+    "teal",
+    "aqua",
+    "cyan",
+    "azure",
+    "scarlet",
+    "crimson",
+    "pumpkin",
+    "cream",
+    "charcoal",
+    "heliotrope",
+    "violet",
+    "coral",
+    "lemon",
+    "cobalt"
+  ],
+  "Board Games": [
+    "Monopoly",
+    "Candy Land",
+    "Life",
+    "Operation",
+    "Sorry",
+    "Jenga",
+    "Chess",
+    "Checkers",
+    "Battlefield",
+    "Risk",
+    "Scattergories",
+    "Pictionary",
+    "Scrabble",
+    "Clue",
+    "Chutes & Ladders",
+    "Trouble",
+    "Connect 4",
+    "Yhatzee"
+  ]
+};
+let items = [];
+let activeId = null;
+let clusters = new Map(); // root item id -> Set of merged item ids
+let mistakes = 0;
+let attempts = 0;
+let matches = 0;
+
+function buildItems(){
+  items = Object.entries(GROUPS).flatMap(([group,vals]) =>
+    vals.map((label,idx)=>({
+      id: group+"::"+idx+"::"+label,
+      label, group
+    }))
+  );
+  shuffleArray(items);
+}
+
+function shuffleArray(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function getClusterRoot(id){
+  for(const [root,set] of clusters){
+    if(set.has(id)) return root;
+  }
+  return id;
+}
+
+function getCluster(id){
+  const root=getClusterRoot(id);
+  return clusters.get(root) || new Set([id]);
+}
+
+function visibleItems(){
+  const hidden=new Set();
+  for(const [root,set] of clusters){
+    for(const id of set) if(id!==root) hidden.add(id);
+  }
+  return items.filter(x=>!hidden.has(x.id));
+}
+
+function render(){
+  const board=document.getElementById("board");
+  board.innerHTML="";
+  visibleItems().forEach(item=>{
+    const root=getClusterRoot(item.id);
+    const cluster=getCluster(root);
+    const members=[...cluster].map(id=>items.find(x=>x.id===id)).filter(Boolean);
+    const d=document.createElement("div");
+    d.className="tile";
+    if(activeId===root) d.classList.add("selected");
+    if(cluster.size>1){
+      d.classList.add("merged");
+      d.dataset.count=cluster.size;
+      d.textContent=members.map(x=>x.label).join("; ");
+    } else {
+      d.textContent=item.label;
+    }
+    d.onclick=()=>clickTile(root);
+    board.appendChild(d);
+  });
+  updateStats();
+  updateSelectionText();
+}
+
+function clickTile(id){
+  id=getClusterRoot(id);
+  if(activeId===null){
+    activeId=id;
+    render();
+    return;
+  }
+  if(activeId===id){
+    activeId=null;
+    render();
+    return;
+  }
+
+  attempts++;
+  const a=getCluster(activeId);
+  const b=getCluster(id);
+  const aGroups=new Set([...a].map(x=>items.find(i=>i.id===x).group));
+  const bGroups=new Set([...b].map(x=>items.find(i=>i.id===x).group));
+  const same = aGroups.size===1 && bGroups.size===1 &&
+               [...aGroups][0]===[...bGroups][0];
+
+  if(same){
+    const root=activeId;
+    const combined=new Set([...a,...b]);
+    clusters.delete(getClusterRoot(id));
+    clusters.delete(getClusterRoot(activeId));
+    clusters.set(root,combined);
+    matches++;
+    activeId=root;
+  } else {
+    mistakes++;
+    activeId=id;
+  }
+  render();
+}
+
+function updateSelectionText(){
+  if(activeId===null){
+    document.getElementById("selectionText").textContent="None — click any tile to start";
+    return;
+  }
+  const cluster=getCluster(activeId);
+  const labels=[...cluster].map(id=>items.find(x=>x.id===id)?.label).filter(Boolean);
+  document.getElementById("selectionText").textContent=labels.join(" • ");
+}
+
+function clearSelection(){
+  activeId=null;
+  render();
+}
+
+function checkSelection(){
+  activeId=null;
+  render();
+}
+
+function renderSolved(){}
+
+function updateStats(){
+  const total=items.length;
+  let correctlyMerged=0;
+  const completedGroups=new Set();
+  for(const [root,set] of clusters){
+    const first=items.find(x=>x.id===root);
+    if(!first) continue;
+    if(set.size>1) correctlyMerged += set.size-1;
+    if(set.size===GROUPS[first.group].length) completedGroups.add(first.group);
+  }
+  const complete=Math.round((correctlyMerged / Math.max(1,total-Object.keys(GROUPS).length))*100);
+  const accuracy=attempts===0?100:Math.round((matches/attempts)*100);
+  document.getElementById("complete").textContent=complete+"%";
+  document.getElementById("matches").textContent=matches;
+  document.getElementById("mistakes").textContent=mistakes;
+  document.getElementById("accuracy").textContent=accuracy+"%";
+  document.getElementById("groupsDone").textContent=completedGroups.size+"/"+Object.keys(GROUPS).length;
+}
+
+function shuffleBoard(){
+  shuffleArray(items);
+  render();
+}
+
+function saveGame(){
+  const data={
+    order:items.map(x=>x.id),
+    clusters:[...clusters].map(([root,set])=>[root,[...set]]),
+    mistakes,attempts,matches
+  };
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="game-of-groups-save.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function loadGame(){
+  const input=document.createElement("input");
+  input.type="file";
+  input.accept=".json,application/json";
+  input.onchange=e=>{
+    const file=e.target.files[0];
+    if(!file) return;
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const data=JSON.parse(r.result);
+        const map=new Map(items.map(x=>[x.id,x]));
+        if(Array.isArray(data.order)){
+          const ordered=data.order.map(id=>map.get(id)).filter(Boolean);
+          const orderSet=new Set(data.order);
+          items=[...ordered,...items.filter(x=>!orderSet.has(x.id))];
+        }
+        clusters=new Map((data.clusters||[]).map(([root,arr])=>[root,new Set(arr)]));
+        mistakes=Number(data.mistakes||0);
+        attempts=Number(data.attempts||0);
+        matches=Number(data.matches||0);
+        activeId=null;
+        render();
+      }catch(err){alert("Invalid save file.");}
+    };
+    r.readAsText(file);
+  };
+  input.click();
+}
+
+function resetGame(){
+  if(!confirm("Reset all progress?")) return;
+  activeId=null;
+  clusters.clear();
+  mistakes=0;attempts=0;matches=0;
+  buildItems();
+  render();
+}
+
+buildItems();
+render();
+</script>
+</body>
+</html>
